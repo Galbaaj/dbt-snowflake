@@ -1,0 +1,12 @@
+packages:
+  # Core utility macros: surrogate keys, date spines, pivots, etc.
+  - package: dbt-labs/dbt_utils
+    version: [">=1.0.0", "<2.0.0"]
+
+  # Great Expectations-style data quality tests
+  - package: calogica/dbt_expectations
+    version: [">=0.10.0", "<1.0.0"]
+
+  # Development helper for generating source YAML
+  - package: dbt-labs/codegen
+    version: [">=0.12.0", "<1.0.0"]

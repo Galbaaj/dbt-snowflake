@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: >
+      Order-level fact table for reporting and analytics.
+      Includes customer context and aggregated line-item revenue.
+
+    columns:
+      - name: order_sk
+        description: Generated surrogate key for the order.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: order_id
+        description: Natural order identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: net_revenue
+        description: Revenue after discounts.
+        data_tests:
+          - not_null
+
+  - name: dim_customers
+    description: >
+      Customer dimension with nation enrichment and customer-tier classification.
+
+    columns:
+      - name: customer_sk
+        description: Generated surrogate key for the customer.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        description: Natural customer identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: customer_tier
+        description: Customer classification based on account balance.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - PREMIUM
+                  - STANDARD
+                  - REVIEW
+

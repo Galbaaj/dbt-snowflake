@@ -1,0 +1,147 @@
+version: 2
+
+models:
+  # -------------------------------------------------------------------------
+  # ORDERS
+  # -------------------------------------------------------------------------
+  - name: stg_tpch__orders
+    description: >
+      Cleaned and standardized order data from the TPC-H ORDERS table.
+      Each row represents one customer order.
+
+    columns:
+      - name: order_id
+        description: Unique order identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: customer_id
+        description: Identifier of the customer who placed the order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_tpch__customers')
+                field: customer_id
+
+      - name: order_status_code
+        description: Original source status code.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['O', 'F', 'P']
+
+      - name: order_status
+        description: Human-readable order status.
+
+      - name: order_total_price
+        description: Total order price.
+        data_tests:
+          - not_null
+
+      - name: order_date
+        description: Date on which the order was placed.
+        data_tests:
+          - not_null
+
+  # -------------------------------------------------------------------------
+  # CUSTOMERS
+  # -------------------------------------------------------------------------
+  - name: stg_tpch__customers
+    description: >
+      Cleaned and standardized customer master data.
+      Each row represents one customer.
+
+    columns:
+      - name: customer_id
+        description: Unique customer identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: nation_id
+        description: Identifier of the customer's nation.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_tpch__nations')
+                field: nation_id
+
+      - name: customer_name
+        description: Customer name.
+        data_tests:
+          - not_null
+
+      - name: market_segment
+        description: Market segment assigned to the customer.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - AUTOMOBILE
+                  - BUILDING
+                  - FURNITURE
+                  - HOUSEHOLD
+                  - MACHINERY
+
+  # -------------------------------------------------------------------------
+  # LINEITEMS
+  # -------------------------------------------------------------------------
+  - name: stg_tpch__lineitems
+    description: >
+      Cleaned order-line data from the TPC-H LINEITEM table.
+      Each row represents one line inside a customer order.
+
+    columns:
+      - name: order_id
+        description: Identifier of the parent order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_tpch__orders')
+                field: order_id
+
+      - name: line_number
+        description: Position of the line inside the order.
+        data_tests:
+          - not_null
+
+      - name: net_price
+        description: Extended price after the line-item discount.
+        data_tests:
+          - not_null
+
+  # -------------------------------------------------------------------------
+  # NATIONS
+  # -------------------------------------------------------------------------
+  - name: stg_tpch__nations
+    description: >
+      Standardized nation and region reference data loaded from the
+      version-controlled nation_codes seed.
+
+    columns:
+      - name: nation_id
+        description: Unique nation identifier.
+        data_tests:
+          - not_null
+          - unique
+
+      - name: nation_name
+        description: Nation name.
+        data_tests:
+          - not_null
+
+      - name: region_key
+        description: Identifier of the world region.
+        data_tests:
+          - not_null
+
+      - name: region_name
+        description: Name of the world region.
+        data_tests:
+          - not_null
+

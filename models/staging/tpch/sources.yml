@@ -1,0 +1,225 @@
+version: 2
+
+sources:
+  - name: tpch
+    description: >
+      TPC-H benchmark data provided through the Snowflake sample database.
+      The project uses SNOWFLAKE_SAMPLE_DATA.TPCH_SF1 as its raw source layer.
+
+    database: SNOWFLAKE_SAMPLE_DATA
+    schema: TPCH_SF1
+
+    tables:
+      # -----------------------------------------------------------------------
+      # ORDERS
+      # -----------------------------------------------------------------------
+      - name: orders
+        description: >
+          One row per customer order. Contains order-level attributes,
+          pricing information, status, priority, and order dates.
+
+        config:
+          freshness:
+            warn_after:  {count: 4, period: hour}
+            error_after: {count: 12, period: hour}
+          loaded_at_field: "O_ORDERDATE::timestamp"
+
+        columns:
+          - name: O_ORDERKEY
+            description: Unique order identifier.
+            data_tests:
+              - not_null
+              - unique
+
+          - name: O_CUSTKEY
+            description: Foreign key to CUSTOMER.C_CUSTKEY.
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('tpch', 'customer')
+                    field: C_CUSTKEY
+
+          - name: O_ORDERSTATUS
+            description: Single-character order status code.
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ['O', 'F', 'P']
+
+          - name: O_TOTALPRICE
+            description: Total order price.
+            data_tests:
+              - not_null
+
+          - name: O_ORDERDATE
+            description: Date on which the order was placed.
+            data_tests:
+              - not_null
+
+          - name: O_ORDERPRIORITY
+            description: Priority assigned to the order.
+
+          - name: O_CLERK
+            description: Identifier of the clerk handling the order.
+
+          - name: O_SHIPPRIORITY
+            description: Shipping-priority code.
+
+          - name: O_COMMENT
+            description: Free-text source comment.
+
+      # -----------------------------------------------------------------------
+      # CUSTOMER
+      # -----------------------------------------------------------------------
+      - name: customer
+        description: >
+          One row per customer. Contains customer master data,
+          nation assignment, account balance, and market segment.
+
+        columns:
+          - name: C_CUSTKEY
+            description: Unique customer identifier.
+            data_tests:
+              - not_null
+              - unique
+
+          - name: C_NAME
+            description: Customer name.
+            data_tests:
+              - not_null
+
+          - name: C_ADDRESS
+            description: Customer mailing address.
+
+          - name: C_NATIONKEY
+            description: Foreign key to NATION.N_NATIONKEY.
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('tpch', 'nation')
+                    field: N_NATIONKEY
+
+          - name: C_PHONE
+            description: Customer phone number.
+
+          - name: C_ACCTBAL
+            description: Customer account balance.
+
+          - name: C_MKTSEGMENT
+            description: Customer market segment.
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values:
+                      - AUTOMOBILE
+                      - BUILDING
+                      - FURNITURE
+                      - HOUSEHOLD
+                      - MACHINERY
+
+          - name: C_COMMENT
+            description: Free-text source comment.
+
+      # -----------------------------------------------------------------------
+      # LINEITEM
+      # -----------------------------------------------------------------------
+      - name: lineitem
+        description: >
+          One row per order line item. Each order can contain multiple
+          line items. This is the most granular transactional source table.
+
+        columns:
+          - name: L_ORDERKEY
+            description: Foreign key to ORDERS.O_ORDERKEY.
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('tpch', 'orders')
+                    field: O_ORDERKEY
+
+          - name: L_PARTKEY
+            description: Foreign key to PART.P_PARTKEY.
+            data_tests:
+              - not_null
+
+          - name: L_SUPPKEY
+            description: Foreign key to SUPPLIER.S_SUPPKEY.
+            data_tests:
+              - not_null
+
+          - name: L_LINENUMBER
+            description: Position of the line inside an order.
+            data_tests:
+              - not_null
+
+          - name: L_QUANTITY
+            description: Quantity ordered.
+            data_tests:
+              - not_null
+
+          - name: L_EXTENDEDPRICE
+            description: Extended line-item price.
+            data_tests:
+              - not_null
+
+          - name: L_DISCOUNT
+            description: Discount fraction applied to the line item.
+
+          - name: L_TAX
+            description: Tax fraction applied to the line item.
+
+          - name: L_RETURNFLAG
+            description: Return-flag code.
+
+          - name: L_LINESTATUS
+            description: Line-item status code.
+
+          - name: L_SHIPDATE
+            description: Date on which the line item was shipped.
+
+          - name: L_COMMITDATE
+            description: Commit date for the line item.
+
+          - name: L_RECEIPTDATE
+            description: Date on which the line item was received.
+
+          - name: L_SHIPINSTRUCT
+            description: Shipping instructions.
+
+          - name: L_SHIPMODE
+            description: Shipping mode.
+
+          - name: L_COMMENT
+            description: Free-text source comment.
+
+      # -----------------------------------------------------------------------
+      # NATION
+      # -----------------------------------------------------------------------
+      - name: nation
+        description: >
+          Raw TPC-H nation reference table. Declared as a source for lineage,
+          testing, and traceability.
+
+        columns:
+          - name: N_NATIONKEY
+            description: Unique nation identifier.
+            data_tests:
+              - not_null
+              - unique
+
+          - name: N_NAME
+            description: Nation name.
+            data_tests:
+              - not_null
+
+          - name: N_REGIONKEY
+            description: Region identifier.
+            data_tests:
+              - not_null
+
+          - name: N_COMMENT
+            description: Free-text source comment.
