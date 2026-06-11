@@ -10,9 +10,7 @@ sources:
     schema: TPCH_SF1
 
     tables:
-      # -----------------------------------------------------------------------
       # ORDERS
-      # -----------------------------------------------------------------------
       - name: orders
         description: >
           One row per customer order. Contains order-level attributes,
@@ -70,9 +68,7 @@ sources:
           - name: O_COMMENT
             description: Free-text source comment.
 
-      # -----------------------------------------------------------------------
       # CUSTOMER
-      # -----------------------------------------------------------------------
       - name: customer
         description: >
           One row per customer. Contains customer master data,
@@ -123,9 +119,7 @@ sources:
           - name: C_COMMENT
             description: Free-text source comment.
 
-      # -----------------------------------------------------------------------
       # LINEITEM
-      # -----------------------------------------------------------------------
       - name: lineitem
         description: >
           One row per order line item. Each order can contain multiple
@@ -196,9 +190,7 @@ sources:
           - name: L_COMMENT
             description: Free-text source comment.
 
-      # -----------------------------------------------------------------------
       # NATION
-      # -----------------------------------------------------------------------
       - name: nation
         description: >
           Raw TPC-H nation reference table. Declared as a source for lineage,
